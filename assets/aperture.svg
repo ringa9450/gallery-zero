@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="760" viewBox="0 0 640 760">
+  <defs>
+    <linearGradient id="night" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#34304e"/><stop offset=".64" stop-color="#242238"/><stop offset="1" stop-color="#1b1c30"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#8a819e" stop-opacity=".37"/><stop offset="1" stop-color="#696384" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 .5H4" stroke="#d7cfee" stroke-width=".35" opacity=".16"/>
+    </pattern>
+    <path id="star" d="M0-110 12-27 62-62 28-12 110 0 28 12 62 62 12 27 0 110-12 27-62 62-28 12-110 0-28-12-62-62-12-27Z"/>
+    <path id="spark" d="M0-10 1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z"/>
+  </defs>
+  <path d="M0 0h640v760H0z" fill="url(#night)"/>
+  <path d="M0 0h640v760H0z" fill="url(#weave)"/>
+  <ellipse cx="320" cy="361" rx="285" ry="290" fill="url(#halo)"/>
+  <g fill="none" stroke="#d4c6b3">
+    <path d="M24 24h592v712H24z" opacity=".39" stroke-width=".8"/>
+    <path d="M35 35h570v690H35z" opacity=".23" stroke-width=".7"/>
+    <path d="M24 59V24h35m522 0h35v35m0 642v35h-35m-522 0H24v-35" opacity=".85" stroke-width="1.1"/>
+    <path d="M320 134c-97 57-175 147-175 256v243h350V390c0-109-78-199-175-256Z" opacity=".74" stroke-width="1"/>
+    <path d="M320 154c-89 57-160 143-160 241v222h320V395c0-98-71-184-160-241Z" opacity=".53" stroke-width=".8"/>
+    <path d="M320 178c-75 51-144 128-144 217v204h288V395c0-89-69-166-144-217Z" opacity=".22" stroke-width=".8"/>
+    <ellipse cx="320" cy="371" rx="222" ry="90" transform="rotate(-30 320 371)" opacity=".42" stroke-width=".9"/>
+    <ellipse cx="320" cy="371" rx="222" ry="90" transform="rotate(30 320 371)" opacity=".26" stroke-width=".8"/>
+    <circle cx="320" cy="371" r="122" opacity=".63" stroke-width=".8"/>
+    <circle cx="320" cy="371" r="136" opacity=".45" stroke-width=".7" stroke-dasharray="1 6"/>
+    <path d="M320 113v516M96 371h448M244 582h152m-127 9h102M301 660h38" opacity=".27" stroke-width=".8"/>
+    <path d="m320 116 9 18-9 15-9-15zM312 632l8 16 8-16" opacity=".75" stroke-width=".85"/>
+    <use href="#star" transform="translate(320 371) scale(1.08)" opacity=".71" stroke-width=".7"/>
+  </g>
+  <use href="#star" transform="translate(320 371)" fill="#d7c9b7"/>
+  <path d="m320 277 8 84 85 10-85 10-8 83-8-83-85-10 85-10z" fill="#3d3753"/>
+  <path d="M320 339 327 364 352 371 327 378 320 403 313 378 288 371 313 364Z" fill="#e9decb"/>
+  <circle cx="320" cy="371" r="3" fill="#39334c"/>
+  <g fill="#d6c7b7">
+    <use href="#spark" x="145" y="488"/><use href="#spark" x="495" y="253"/>
+    <use href="#spark" transform="translate(494 486) scale(.58)" opacity=".7"/>
+    <use href="#spark" transform="translate(146 255) scale(.58)" opacity=".7"/>
+    <circle cx="320" cy="213" r="2"/><circle cx="320" cy="529" r="2"/>
+  </g>
+  <g fill="#d0c3b4" font-family="Georgia, serif" text-anchor="middle">
+    <text x="320" y="86" font-size="12" letter-spacing="6">GALLERY ZERO</text>
+    <text x="320" y="691" font-size="10" letter-spacing="4">COLLECTION OF UNPLACED WORLDS</text>
+  </g>
+</svg>

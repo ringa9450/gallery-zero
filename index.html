@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2ed">
+  <meta name="description" content="第零美术馆为唯一一位访客收藏不同世界线中的人物、记忆与故事。">
+  <title>第零美术馆｜GALLERY ZERO</title>
+  <link rel="icon" type="image/svg+xml" href="assets/seal.svg">
+  <style>html.intro-active,html.intro-active body{overflow:hidden} html.intro-active{background:#242238}
+#intro{position:fixed;inset:0;z-index:999;display:grid;align-content:center;justify-items:center;gap:16px;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:#242238;color:#ddd2be;text-align:center;font:14px/1.55 "PingFang SC","Microsoft YaHei",sans-serif}
+.intro-art{display:block;width:min(83vw,53vh,420px);width:min(83vw,53svh,420px);height:auto}
+.intro-copy{height:68px;letter-spacing:.18em}
+.intro-copy span{display:block}
+#intro-en,#intro-value{margin-top:6px;font:11px Georgia,serif}
+#intro [hidden]{display:none}
+#intro-retry{padding:0 16px;min-height:44px;border:1px solid #a3958d;background:transparent;color:inherit;cursor:pointer}
+.intro-trace{stroke-dasharray:1;animation:intro-draw .9s .12s ease-out both}
+#intro-star,.intro-dot{transform-origin:320px 371px;animation:intro-unfold .74s ease-out both}
+.intro-dot{animation-duration:.18s}
+#intro[data-phase="aperture"] #intro-star{animation:none}.intro-axis{animation-duration:.55s}#intro-ring{stroke-dasharray:100;stroke-dashoffset:100;stroke-width:1.2;transition:stroke-dashoffset .24s,opacity .24s}
+#intro[data-phase] #intro-ring{opacity:0}
+@keyframes intro-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes intro-unfold{from{scale:.035;opacity:.25}to{scale:1;opacity:1}}
+@media(prefers-reduced-motion:reduce){#intro *{animation:none!important;transition:none!important}}</style><link id="intro-style" rel="stylesheet" href="style.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="style.css"></noscript>
+  <script src="gallery.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body><script>document.documentElement.classList.add("intro-active");history.scrollRestoration="manual";</script><section id="intro" aria-label="开场加载"><svg class="intro-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="640" height="760" viewBox="0 0 640 760">
+  <defs>
+    <linearGradient id="night" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#34304e"/><stop offset=".64" stop-color="#242238"/><stop offset="1" stop-color="#1b1c30"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#8a819e" stop-opacity=".37"/><stop offset="1" stop-color="#696384" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 .5H4" stroke="#d7cfee" stroke-width=".35" opacity=".16"/>
+    </pattern>
+    <path id="star" d="M0-110 12-27 62-62 28-12 110 0 28 12 62 62 12 27 0 110-12 27-62 62-28 12-110 0-28-12-62-62-12-27Z"/>
+    <path id="spark" d="M0-10 1.6-1.6 10 0 1.6 1.6 0 10-1.6 1.6-10 0-1.6-1.6Z"/>
+  </defs>
+  <path d="M0 0h640v760H0z" fill="url(#night)"/>
+  <path d="M0 0h640v760H0z" fill="url(#weave)"/>
+  <ellipse cx="320" cy="361" rx="285" ry="290" fill="url(#halo)"/>
+  <g fill="none" stroke="#d4c6b3">
+    <path class="intro-trace" pathLength="1" d="M24 24h592v712H24z" opacity=".39" stroke-width=".8"/>
+    <path class="intro-trace" pathLength="1" d="M35 35h570v690H35z" opacity=".23" stroke-width=".7"/>
+    <path class="intro-trace" pathLength="1" d="M24 59V24h35m522 0h35v35m0 642v35h-35m-522 0H24v-35" opacity=".85" stroke-width="1.1"/>
+    <path class="intro-trace" pathLength="1" d="M320 134c-97 57-175 147-175 256v243h350V390c0-109-78-199-175-256Z" opacity=".74" stroke-width="1"/>
+    <path class="intro-trace" pathLength="1" d="M320 154c-89 57-160 143-160 241v222h320V395c0-98-71-184-160-241Z" opacity=".53" stroke-width=".8"/>
+    <path class="intro-trace" pathLength="1" d="M320 178c-75 51-144 128-144 217v204h288V395c0-89-69-166-144-217Z" opacity=".22" stroke-width=".8"/>
+    <ellipse class="intro-trace" pathLength="1" cx="320" cy="371" rx="222" ry="90" transform="rotate(-30 320 371)" opacity=".42" stroke-width=".9"/>
+    <ellipse class="intro-trace" pathLength="1" cx="320" cy="371" rx="222" ry="90" transform="rotate(30 320 371)" opacity=".26" stroke-width=".8"/>
+    <circle class="intro-trace" pathLength="1" cx="320" cy="371" r="122" opacity=".63" stroke-width=".8"/>
+    <circle cx="320" cy="371" r="136" opacity=".45" stroke-width=".7" stroke-dasharray="1 6"/>
+    <path class="intro-trace intro-axis" pathLength="1" d="M320 371V113" opacity=".27" stroke-width=".8"/><path class="intro-trace intro-axis" pathLength="1" d="M320 371V629" opacity=".27" stroke-width=".8"/><path class="intro-trace" pathLength="1" d="M96 371h448M244 582h152m-127 9h102M301 660h38" opacity=".27" stroke-width=".8"/>
+    <path class="intro-trace" pathLength="1" d="m320 116 9 18-9 15-9-15zM312 632l8 16 8-16" opacity=".75" stroke-width=".85"/>
+    <use href="#star" transform="translate(320 371) scale(1.08)" opacity=".71" stroke-width=".7"/>
+  </g>
+  <g id="intro-star"><use href="#star" transform="translate(320 371)" fill="#d7c9b7"/>
+  <path d="m320 277 8 84 85 10-85 10-8 83-8-83-85-10 85-10z" fill="#3d3753"/>
+  <path d="M320 339 327 364 352 371 327 378 320 403 313 378 288 371 313 364Z" fill="#e9decb"/>
+  <circle cx="320" cy="371" r="3" fill="#39334c"/></g><circle class="intro-dot" cx="320" cy="371" r="3" fill="#e9decb"/>
+  <g fill="#d6c7b7">
+    <use href="#spark" x="145" y="488"/><use href="#spark" x="495" y="253"/>
+    <use href="#spark" transform="translate(494 486) scale(.58)" opacity=".7"/>
+    <use href="#spark" transform="translate(146 255) scale(.58)" opacity=".7"/>
+    <circle cx="320" cy="213" r="2"/><circle cx="320" cy="529" r="2"/>
+  </g>
+  <g fill="#d0c3b4" font-family="Georgia, serif" text-anchor="middle">
+    <text x="320" y="86" font-size="12" letter-spacing="6">GALLERY ZERO</text>
+    <text x="320" y="691" font-size="10" letter-spacing="4">COLLECTION OF UNPLACED WORLDS</text>
+  </g>
+<circle id="intro-ring" cx="320" cy="371" r="122" fill="none" stroke="#d7c9b7" pathLength="100" transform="rotate(-90 320 371)"/></svg><div class="intro-copy" role="status"><span id="intro-zh">正在检索世界线</span><span id="intro-en">SEARCHING WORLDLINES</span><span id="intro-value">0%</span></div><button id="intro-retry" type="button" hidden>重新检索</button></section><noscript><style>#intro{display:none}</style></noscript>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="seal" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="35" fill="none" stroke="currentColor" stroke-width=".65"/>
+      <path d="M40 1 46 25 65 15 55 34 79 40 55 46 65 65 46 55 40 79 34 55 15 65 25 46 1 40 25 34 15 15 34 25Z" fill="currentColor"/>
+      <path d="M40 17 44 36 63 40 44 44 40 63 36 44 17 40 36 36Z" fill="var(--stamp-cut, var(--paper))"/>
+      <circle cx="40" cy="40" r="3.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="seal-shifted" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="35" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="78 8 27 16"/>
+      <path d="M40 1 49 28 69 19 56 38 77 41 54 49 63 71 43 54 36 79 31 52 10 61 24 43 1 37 29 32 19 12 35 26Z" fill="currentColor"/>
+      <path d="M36 23 46 36 62 43 43 44 38 60 34 44 20 36 37 36Z" fill="var(--paper)"/>
+      <circle cx="42" cy="40" r="2.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="square"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 24 24">
+      <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    </symbol>
+  </svg>
+  <header class="site-head">
+    <div class="site-id"><svg class="site-mark" aria-hidden="true"><use id="site-seal" href="#seal"></use></svg><span>GALLERY ZERO</span></div>
+    <span class="site-label" id="site-label">私人入馆函</span>
+  </header>
+  <main id="main"></main>
+  <div id="announcer" class="sr-only" role="status"></div>
+  <footer class="site-foot">
+    <span>第零美术馆</span><span id="footer-dates">2027.01.01 — 01.31</span><span>私人馆藏 · 仅供受邀者参观</span>
+  </footer>
+  <noscript><p class="no-script">请启用 JavaScript 后打开这封私人入馆函。</p></noscript>
+<script>(() => {
+  const q = selector => document.querySelector(selector);
+  const cover=q('#intro'), art=q('.intro-art'), sheet=q('#intro-style'), star=q('#intro-star');
+  const edge=art.querySelector('use[transform*="1.08"]');
+  const orbits=[...art.querySelectorAll('ellipse[rx="222"]')];
+  const sparks=[...art.querySelectorAll('use[href="#spark"]')].slice(0,4);
+  const anchors=[[145,488],[495,253],[494,486],[146,255]];
+  const points=[[0,-110],[12,-27],[62,-62],[28,-12],[110,0],[28,12],[62,62],[12,27],[0,110],[-12,27],[-62,62],[-28,12],[-110,0],[-28,-12],[-62,-62],[-12,-27]];
+  const parts=['.site-head','#main','.site-foot'].map(q);
+  parts.forEach(el=>{el.inert=true;el.setAttribute('aria-hidden','true')});
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start=performance.now();
+  let mode='search', phaseAt=0, moving=0, count=0;
+  const ready=new Promise((resolve,reject)=>{
+    document.addEventListener('DOMContentLoaded',()=>q('#main > section')?resolve():reject(),{once:true});
+  });
+  const style=sheet.sheet?Promise.resolve():new Promise((resolve,reject)=>{
+    sheet.addEventListener('load',resolve,{once:true});
+    sheet.addEventListener('error',reject,{once:true});
+  });
+  const image=ready.then(()=>{
+    const img=q('.welcome-plate img');
+    if(!img)return;
+    if(img.decode)return img.decode();
+    return new Promise((resolve,reject)=>{
+      if(img.complete){img.naturalWidth?resolve():reject();return}
+      img.addEventListener('load',resolve,{once:true});
+      img.addEventListener('error',reject,{once:true});
+    });
+  });
+  function progress(){
+    if(mode!=='search')return;
+    const percent=Math.round(++count*100/3);
+    q('#intro-value').textContent=percent+'%';
+    q('#intro-ring').style.strokeDashoffset=100-percent;
+  }
+  function animate(t,f){
+    const rotation=((t*12+180)%360-180)*f;
+    const tilts=[6*Math.sin(t*.55)*f,-8*Math.sin(t*.77)*f];
+    star.style.transform='rotate('+rotation+'deg)';
+    edge.setAttribute('transform','translate(320 371) rotate('+rotation+') scale(1.08)');
+    orbits.forEach((orbit,i)=>orbit.setAttribute('transform','rotate('+((i?30:-30)+tilts[i])+' 320 371)'));
+    sparks.forEach((spark,i)=>{
+      const orbit=i<2?0:1,base=orbit?30:-30;
+      const a=base*Math.PI/180, c=Math.cos(a),s=Math.sin(a);
+      const [x,y]=anchors[i],dx=x-320,dy=y-371;
+      const lx=dx*c+dy*s,ly=-dx*s+dy*c,b=Math.atan2(ly/90,lx/222);
+      const lap=t*(orbit?-.78:.62);
+      const p=f===1?lap:(((lap+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI)*f;
+      const u=lx+222*(Math.cos(b+p)-Math.cos(b)),v=ly+90*(Math.sin(b+p)-Math.sin(b));
+      const tilt=(base+tilts[orbit])*Math.PI/180;
+      spark.style.translate=(u*Math.cos(tilt)-v*Math.sin(tilt)-dx)+'px '+(u*Math.sin(tilt)+v*Math.cos(tilt)-dy)+'px';
+      spark.style.opacity=1-.2*Math.abs(Math.sin(p));
+    });
+  }
+  function frame(now){
+    if(mode==='search'&&!reduced&&now-start>900){moving=(now-start-900)/1000;animate(moving,1)}
+    if(mode==='located'&&!reduced)animate(moving,Math.max(0,1-(now-phaseAt)/300)**2);
+    if(mode==='aperture'){
+      const n=Math.min(1,(now-phaseAt)/(reduced?180:620));
+      const rect=art.getBoundingClientRect(), x=rect.left+rect.width/2,y=rect.top+rect.height*371/760;
+      const scale=n*n*Math.hypot(innerWidth,innerHeight)/20;
+      const hole=points.map(([dx,dy])=>(x+dx*scale)+'px '+(y+dy*scale)+'px');
+      if(!reduced)star.style.scale=1+n*.7;
+      cover.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+hole.join(',')+','+hole[0]+')';
+      if(n>=1){cover.remove();document.documentElement.classList.remove('intro-active');parts.forEach(el=>{el.inert=false;el.removeAttribute('aria-hidden')});return}
+    }
+    if(mode!=='error')requestAnimationFrame(frame);
+  }
+  function fail(){
+    if(mode!=='search')return;
+    clearTimeout(timeout);mode='error';
+    q('#intro-zh').textContent='世界线检索中断';
+    q('#intro-en').textContent='CONNECTION INTERRUPTED';
+    q('#intro-value').hidden=true;
+    q('#intro-retry').hidden=false;
+    q('#intro-retry').focus();
+  }
+  q('#intro-retry').onclick=()=>location.reload();
+  requestAnimationFrame(frame);
+  const timeout=setTimeout(fail,12000);
+  Promise.all([ready,style,image].map(task=>task.then(progress))).then(()=>{
+    clearTimeout(timeout);
+    if(mode!=='search')return;
+    setTimeout(()=>{
+      mode=cover.dataset.phase='located';phaseAt=performance.now();
+      q('#intro-zh').textContent='已定位受邀访客';
+      q('#intro-en').textContent='VISITOR LOCATED';
+      q('#intro-value').hidden=true;
+      setTimeout(()=>{mode=cover.dataset.phase='aperture';phaseAt=performance.now()},480);
+    },Math.max(0,1900-(performance.now()-start)));
+  },fail);
+})();</script></body>
+</html>
