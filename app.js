@@ -9,13 +9,24 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const announcer = document.querySelector('#announcer');
   const visitKey = 'gallery-zero-visit';
+  const memberSignatureKey = "gallery-zero-member-snow-signed";
+  let memberSigned = false;
+  try { memberSigned = localStorage.getItem(memberSignatureKey) === "1"; } catch {}
   const routes = ['welcome', 'member', 'hall', 'exhibit', 'ticket'];
   let extraExhibit;
   let hallLabelObserver;
   let visitor = readVisit();
   let view = '';
   let selectedVersion = 'normal';
-  let trigger = null;
+  const root = document.documentElement;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let firstSeen = visitor !== "new" || readFirstEvent();
+  let normalUntil = 0;
+  let readingTimer = 0;
+  let sceneTimer = 0;
+  let submerged = null;
+  let rippleLayer = null;
+  let rippleTimer = 0;
   let eventTimer = 0;
   let scrollFrame = 0;
 
@@ -27,6 +38,14 @@
       // 浏览器禁用会话存储时，当前页面内的流程仍可完成。
     }
     return 'new';
+  }
+
+  function readFirstEvent() {
+    try {
+      return sessionStorage.getItem(visitKey + "-first") === "1";
+    } catch {
+      return false;
+    }
   }
 
   function saveVisit(status) {
@@ -56,21 +75,32 @@
     return resource;
   }
 
+  function signature() {
+    return `<svg class="snow-signature" viewBox="0 0 160 57" role="img" aria-label="Snow">
+      <path pathLength="1" d="M48 11C44 2 23 6 16 16c-7 12 24 8 20 22-3 10-22 19-30 14-7-4 2-11 10-12"/>
+      <path pathLength="1" d="M31 46c9-2 17-16 22-21 5-5 3 4-2 13l-4 9c7-7 16-20 21-19 7 1-6 14-2 17 3 3 9-3 15-9"/>
+      <path pathLength="1" d="M92 26c-5-2-12 4-15 10-5 11 4 15 12 7 5-4 8-13 4-16-4-3-8 3-3 7 5 4 13-1 18-6"/>
+      <path pathLength="1" d="M109 26c-5 7-9 17-5 19 5 2 13-10 16-17-5 10-7 18-2 17 8-2 16-25 14-24-3 0-3 10 4 12 7 2 15-7 17-9"/>
+    </svg>`;
+  }
+
   function welcome() {
-    return `<section class="welcome shell" aria-labelledby="view-title">
-      <div class="welcome-copy">
-        <p class="overline"><span></span> 私人美术馆 <i></i> 开馆邀请函</p>
-        <h1 id="view-title" tabindex="-1">第零美术馆 <small>GALLERY ZERO</small></h1>
-        <div class="world-notice">
-          <span class="world-code">404</span>
-          <p>当前世界不存在此美术馆。<br>但有一封邀请函找到了您。</p>
+    return `<section class="museum-home shell" aria-labelledby="view-title">
+      <div class="welcome museum-hero">
+        <div class="welcome-copy">
+          <p class="overline"><span></span> PRIVATE ART MUSEUM</p>
+          <h1 id="view-title" tabindex="-1">第零美术馆 <small>GALLERY ZERO</small></h1>
+          <p class="museum-statement">收藏世界线之间的记忆与证物。</p>
+          ${action('#member', '持函入馆')}
         </div>
-        ${action('#member', '持函入馆')}
+        <div class="welcome-plate museum-hero-art">
+          <img src="assets/aperture-ivory.svg" width="640" height="760" alt="八芒星馆徽、拱门和椭圆轨道的雾紫色线稿。">
+        </div>
       </div>
-      <figure class="welcome-plate">
-        <img src="assets/aperture.svg" width="640" height="760" alt="八芒星馆徽悬于一座深紫色尖拱之内。">
-        <figcaption><span>图版 01 <i></i> 馆徽</span><span>THE EIGHT-POINT SEAL</span></figcaption>
-      </figure>
+      <section class="museum-register" aria-label="美术馆介绍">
+        ${featured.open ? `<div><p class="overline">ON VIEW</p><h2>当前展览</h2><p>${featured.id} <i></i> ${featured.series}</p><p class="museum-work">${featured.title}</p></div>` : ''}
+        <div><p class="overline">THE COLLECTION</p><h2>馆藏介绍</h2><p>第零美术馆为唯一一位访客收藏不同世界线中的人物、记忆与故事。</p></div>
+      </section>
     </section>`;
   }
 
@@ -79,7 +109,7 @@
       <p class="overline"><span></span> PRIVATE MEMBERSHIP</p>
       <h1 id="view-title" tabindex="-1">电子会员卡</h1>
       <p class="stage-intro">此卡仅为一位访客签发。</p>
-      <article class="member-card" aria-label="雪的终身荣誉会员卡">
+      <div class="member-arrival"><article class="member-card" aria-label="雪的终身荣誉会员卡">
         <div class="member-card-inner">
           <div class="member-card-head"><span>GALLERY ZERO<br><small>第零美术馆</small></span><span class="member-no">№ ${member.number}</span></div>
           <div class="member-watermark">${icon('seal')}</div>
@@ -92,9 +122,37 @@
             ${field('有效期限', member.expires)}
           </dl>
         </div>
-      </article>
-      ${action('#hall', '确认身份')}
+        <div class="member-signature"><div class="member-ink" ${memberSigned ? '' : 'hidden'}>${signature()}</div></div>
+        <button class="member-card-sign" type="button" data-member-sign aria-label="签署邀请函" ${memberSigned ? 'hidden' : ''}></button>
+      </article></div>
+      <div class="member-identity">
+        <p class="member-sign-hint" ${memberSigned ? 'hidden' : ''}>轻触卡面，即可签署邀请函</p>
+        <div class="member-confirm" ${memberSigned ? '' : 'hidden'}>${action('#hall', '确认身份')}</div>
+      </div>
     </section>`;
+  }
+
+  function bindMembershipCard() {
+    const card = main.querySelector('.member-card');
+    const move = (event) => {
+      if (reducedMotion.matches || (event.pointerType !== 'mouse' && event.type !== 'pointerdown' && !card.classList.contains('card-pressed'))) return;
+      const rect = card.parentElement.getBoundingClientRect();
+      const tilt = (value) => Math.max(-1, Math.min(1, value * 2 - 1)) * 4;
+      card.style.setProperty('--tilt-x', tilt(1 - (event.clientY - rect.top) / rect.height) + 'deg');
+      card.style.setProperty('--tilt-y', tilt((event.clientX - rect.left) / rect.width) + 'deg');
+    };
+    const reset = () => {
+      card.classList.remove('card-pressed');
+      card.style.removeProperty('--tilt-x');
+      card.style.removeProperty('--tilt-y');
+    };
+    card.addEventListener('pointermove', move, { passive: true });
+    card.addEventListener('pointerdown', (event) => {
+      if (reducedMotion.matches || event.button !== 0) return;
+      card.classList.add('card-pressed');
+      move(event);
+    }, { passive: true });
+    for (const event of ['pointerleave', 'pointerup', 'pointercancel']) card.addEventListener(event, reset);
   }
 
   function hall() {
@@ -107,7 +165,7 @@
             <p class="entry-series">${exhibit.series}</p><h2>${exhibit.title}</h2>
             <span class="entry-action">进入展厅 ${icon('arrow')}</span>
           </div>
-          ${image ? `<img src="${image.path}" alt="">` : ''}
+          ${image ? `<img src="${image.placeholder ?? image.path}" alt="">` : ''}
         </a>
       </li>`;
     }).join('');
@@ -295,7 +353,14 @@
     selectedVersion = version;
     const artwork = loadArtwork(version);
     const image = document.querySelector('#portrait-image');
-    if (image.getAttribute('src') !== artwork.path) image.src = artwork.path;
+    if (image.dataset.artwork !== artwork.path) {
+      image.dataset.artwork = artwork.path;
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = artwork.placeholder;
+      };
+      if (image.getAttribute('src') !== artwork.path) image.src = artwork.path;
+    }
     image.alt = artwork.alt;
     document.querySelector('#portrait-edition').textContent = version === 'normal' ? '原始版本' : '异常差分';
     document.querySelectorAll('[data-version]').forEach((button) => {
@@ -333,36 +398,168 @@
     window.removeEventListener('scroll', onExhibitScroll);
     window.removeEventListener('resize', onExhibitScroll);
     cancelAnimationFrame(scrollFrame);
+    clearTimeout(readingTimer);
     scrollFrame = 0;
-    trigger = null;
+  }
+
+  function firstInterruption() {
+    firstSeen = true;
+    try { sessionStorage.setItem(visitKey + '-first', '1'); } catch {}
+    normalUntil = performance.now() + 2150;
+    if (!reducedMotion.matches) {
+      setTheme(true);
+      root.classList.add('first-interruption');
+    }
+    eventTimer = setTimeout(() => {
+      root.classList.remove('first-interruption');
+      setTheme(false);
+    }, 250);
+    readingTimer = setTimeout(onExhibitScroll, 2150);
   }
 
   function onExhibitScroll() {
-    if (!trigger || scrollFrame) return;
+    if (scrollFrame || view !== 'exhibit' || visitor !== 'new') return;
     scrollFrame = requestAnimationFrame(() => {
       scrollFrame = 0;
-      if (!trigger || visitor !== 'new') return;
-      const boundary = trigger.getBoundingClientRect();
-      if (boundary.top > window.innerHeight * 0.83 || boundary.bottom < 0 || window.scrollY < 24) return;
-
-      stopWatching();
-      saveVisit('incident');
-      selectedVersion = 'variant';
-      setTheme(true);
-      syncExhibit();
-      announcer.textContent = '展室出现异常。你终于来了。请联系馆方。';
-      document.documentElement.classList.add('signal-loss');
-      eventTimer = window.setTimeout(() => document.documentElement.classList.remove('signal-loss'), 520);
+      if (window.scrollY < 24) return;
+      const landmark = main.querySelector(firstSeen ? '#threshold' : '.record');
+      if (landmark.getBoundingClientRect().top >= innerHeight * .82) return;
+      if (!firstSeen) firstInterruption();
+      else if (performance.now() >= normalUntil) startSubmersion();
     });
   }
 
   function watchExhibit() {
-    trigger = document.querySelector('#threshold');
-    // 提前缓存差分资源，避免主题变化后留下空白画框。
-    const cachedVariant = new Image();
-    cachedVariant.src = loadArtwork('variant').path;
+    const cached = new Image();
+    const resource = loadArtwork('variant');
+    cached.onerror = () => {
+      cached.onerror = null;
+      cached.src = resource.placeholder;
+    };
+    cached.src = resource.path;
     window.addEventListener('scroll', onExhibitScroll, { passive: true });
     window.addEventListener('resize', onExhibitScroll, { passive: true });
+  }
+
+  function drawBubbles(field, count) {
+    for (let index = 0; index < count; index++) {
+      const bubble = document.createElement('span');
+      bubble.style.setProperty('--x', ((index + Math.random()) / count * 100) + '%');
+      bubble.style.setProperty('--size', (6 + Math.random() * 37) + 'px');
+      bubble.style.setProperty('--delay', (Math.random() * .65) + 's');
+      bubble.style.setProperty('--time', (1.25 + Math.random() * 1.15) + 's');
+      field.append(bubble);
+    }
+  }
+
+  function lockBackground(locked) {
+    root.classList.toggle('submerged', locked);
+    for (const element of [main, document.querySelector('.site-head'), document.querySelector('.site-foot')]) {
+      element.inert = locked;
+    }
+  }
+
+  function removeSubmersion() {
+    clearTimeout(sceneTimer);
+    if (!submerged) return;
+    submerged.remove();
+    submerged = null;
+    lockBackground(false);
+  }
+
+  function startSubmersion() {
+    stopWatching();
+    saveVisit('incident');
+    const reduced = reducedMotion.matches;
+    submerged = document.createElement('section');
+    submerged.className = 'water-scene';
+    submerged.tabIndex = -1;
+    submerged.setAttribute('aria-label', '深水异常');
+    const field = document.createElement('div');
+    field.className = 'water-bubbles';
+    field.setAttribute('aria-hidden', 'true');
+    const words = document.createElement('p');
+    words.setAttribute('role', 'status');
+    submerged.append(field, words);
+    if (!reduced) {
+      drawBubbles(field, 28);
+      root.classList.add('signal-loss');
+    }
+    if (reduced) revealWaterScene(field, words, true);
+    else sceneTimer = setTimeout(() => revealWaterScene(field, words, false), 120);
+  }
+
+  function revealWaterScene(field, words, reduced) {
+    document.body.append(submerged);
+    lockBackground(true);
+    submerged.focus({ preventScroll: true });
+    sceneTimer = setTimeout(() => {
+      submerged.classList.add('water-black');
+      root.classList.remove('signal-loss');
+      field.replaceChildren();
+      if (!reduced) drawBubbles(field, 5);
+      words.textContent = featured.incidentLines[0];
+      sceneTimer = setTimeout(() => {
+        words.textContent = featured.incidentLines[1];
+        sceneTimer = setTimeout(finishSubmersion, 1450);
+      }, 1200);
+    }, reduced ? 120 : 1060);
+  }
+
+  function finishSubmersion() {
+    selectedVersion = 'variant';
+    setTheme(true);
+    syncExhibit();
+    removeSubmersion();
+    announcer.textContent = '展室出现异常。你终于来了。请联系馆方。';
+    window.scrollTo(0, 0);
+    document.querySelector('#view-title').focus({ preventScroll: true });
+  }
+
+  function addRipple(x, y) {
+    if (!rippleLayer || reducedMotion.matches) return;
+    if (rippleLayer.childElementCount >= 6) rippleLayer.firstElementChild.remove();
+    const ripple = document.createElement('span');
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
+    ripple.style.setProperty('--ripple-size', (68 + Math.random() * 105) + 'px');
+    ripple.style.setProperty('--ripple-time', (1.65 + Math.random() * 1.05) + 's');
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    rippleLayer.append(ripple);
+  }
+
+  function touchRipple(event) {
+    addRipple(event.clientX, event.clientY);
+    if (rippleLayer?.lastElementChild) rippleLayer.lastElementChild.classList.add('ripple-contact');
+  }
+
+  function startRipples() {
+    if (rippleLayer || reducedMotion.matches) return;
+    rippleLayer = document.createElement('div');
+    rippleLayer.className = 'residual-water';
+    rippleLayer.setAttribute('aria-hidden', 'true');
+    document.body.append(rippleLayer);
+    document.addEventListener('pointerdown', touchRipple, { passive: true });
+    for (let index = 0; index < 3; index++) randomRipple();
+    scheduleRipples();
+  }
+
+  function randomRipple() {
+    addRipple(innerWidth * (.07 + Math.random() * .86), innerHeight * (.07 + Math.random() * .86));
+  }
+
+  function scheduleRipples() {
+    rippleTimer = setTimeout(() => {
+      randomRipple();
+      scheduleRipples();
+    }, 290 + Math.random() * 210);
+  }
+
+  function stopRipples() {
+    clearTimeout(rippleTimer);
+    document.removeEventListener('pointerdown', touchRipple);
+    rippleLayer?.remove();
+    rippleLayer = null;
   }
 
   function showScreen(focusHeading) {
@@ -379,6 +576,9 @@
 
     stopWatching();
     window.clearTimeout(eventTimer);
+    removeSubmersion();
+    stopRipples();
+    root.classList.remove('first-interruption');
     document.documentElement.classList.remove('signal-loss');
     view = next;
     selectedVersion = visitor === 'incident' ? 'variant' : 'normal';
@@ -389,16 +589,50 @@
     hallLabelObserver?.disconnect();
     main.innerHTML = render();
     if (view === 'hall') alignForthcomingLabel();
+    if (view === 'member') bindMembershipCard();
     window.scrollTo(0, 0);
     if (focusHeading) document.querySelector('#view-title').focus({ preventScroll: true });
 
     if (view === 'exhibit') {
       syncExhibit();
       if (visitor === 'new') watchExhibit();
+      if (visitor === 'restored') startRipples();
     }
   }
 
+  function signMembership(button) {
+    if (memberSigned || button.disabled) return;
+    const ink = main.querySelector('.member-ink');
+    const confirm = main.querySelector('.member-confirm');
+    const hint = main.querySelector('.member-sign-hint');
+    button.disabled = true;
+    ink.hidden = false;
+
+    const finish = () => {
+      memberSigned = true;
+      try { localStorage.setItem(memberSignatureKey, '1'); } catch {}
+      ink.classList.remove('member-writing');
+      button.hidden = true;
+      hint.hidden = true;
+      confirm.hidden = false;
+      if (confirm.isConnected) confirm.querySelector('a').focus({ preventScroll: true });
+    };
+
+    if (reducedMotion.matches) {
+      finish();
+      return;
+    }
+    ink.classList.add('member-writing');
+    const lastStroke = ink.querySelector('path:last-child');
+    lastStroke.addEventListener('animationend', finish, { once: true });
+    lastStroke.addEventListener('animationcancel', finish, { once: true });
+  }
   main.addEventListener('click', (event) => {
+    const signButton = event.target.closest('[data-member-sign]');
+    if (signButton) {
+      signMembership(signButton);
+      return;
+    }
     const versionButton = event.target.closest('[data-version]');
     if (versionButton) {
       setVersion(versionButton.dataset.version);
@@ -413,6 +647,7 @@
     }
     if (event.target.closest('[data-contact]') && visitor === 'incident') {
       saveVisit('restored');
+      startRipples();
       selectedVersion = 'normal';
       setTheme(false);
       syncExhibit();

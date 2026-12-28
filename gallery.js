@@ -34,9 +34,10 @@ window.GALLERY = {
       artwork: {
         title: '恶意肖像', artist: '待录入', medium: '数字绘画', origin: '世界线未载明',
         // 展品加载适配器只读取此对象。后续可增加本地密文资源类型与解密适配器。
-        normal: { type: 'svg', path: 'assets/portrait.svg', alt: '一位非人少女的抽象肖像，她立在缺月与尖拱下。' },
-        variant: { type: 'svg', path: 'assets/portrait-variant.svg', alt: '异常差分。少女肖像和缺月沾有暗红色血迹。' },
+        normal: { type: 'image', path: 'assets/EX00_normal.webp', placeholder: 'assets/portrait.svg', alt: '一位非人少女的抽象肖像，她立在缺月与尖拱下。' },
+        variant: { type: 'image', path: 'assets/EX00_blood.webp', placeholder: 'assets/portrait-variant.svg', alt: '异常差分。少女肖像和缺月沾有暗红色血迹。' },
       },
+      incidentLines: ['……水动了。', '你也是来看我的吗？'],
       notes: [
         '她的来处在登记时遗失。送件人只留下两个字：恶意。馆方沿用这个名字，为这张没有世界归属的面孔留了一面墙。',
         '装裱之前，我们曾把画翻过去。画背空白，只有在玻璃倒影里，才看得见她的目光。',
