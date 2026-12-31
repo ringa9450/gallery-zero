@@ -32,18 +32,18 @@ window.GALLERY = {
       id: 'EX.00', title: '恶意肖像', series: '开馆纪念特展', open: true,
       date: '2027.01.01',
       artwork: {
-        title: '恶意肖像', artist: '待录入', medium: '数字绘画', origin: '世界线未载明',
+        title: '恶意肖像', artist: '世界线匹配失败', medium: '数字绘画', origin: '世界线未载明',
         // 展品加载适配器只读取此对象。后续可增加本地密文资源类型与解密适配器。
-        normal: { type: 'image', path: 'assets/Ex00-normal.png', placeholder: 'assets/portrait.svg', alt: '一位非人少女的抽象肖像，她立在缺月与尖拱下。' },
-        variant: { type: 'image', path: 'assets/Ex00-blood.png', placeholder: 'assets/portrait-variant.svg', alt: '异常差分。少女肖像和缺月沾有暗红色血迹。' },
+        normal: { type: 'image', path: 'assets/0/Ex00-normal.png', legacyPath: 'assets/Ex00-normal.png', placeholder: 'assets/portrait.svg', alt: '一位非人少女的抽象肖像，她立在缺月与尖拱下。' },
+        variant: { type: 'image', path: 'assets/0/Ex00-blood.png', legacyPath: 'assets/Ex00-blood.png', placeholder: 'assets/portrait-variant.svg', alt: '异常差分。少女肖像和缺月沾有暗红色血迹。' },
       },
       incidentLines: ['……水动了。', '你也是来看我的吗？'],
       notes: [
-        '她的来处在登记时遗失。送件人只留下两个字：恶意。馆方沿用这个名字，为这张没有世界归属的面孔留了一面墙。',
-        '装裱之前，我们曾把画翻过去。画背空白，只有在玻璃倒影里，才看得见她的目光。',
+        '开馆前一晚，我们为这幅肖像挑了很久的位置。',
+        '最后，把她挂在了正对入口的那面墙上。这样，您一进门，她就能看见您。',
       ],
       labels: {
-        normal: { visitors: 1, condition: '完好', caution: '禁止触摸展品', greeting: '欢迎您的莅临' },
+        normal: { visitors: 1, condition: '完好', caution: '请勿触摸展品', greeting: '欢迎莅临，雪小姐。' },
         incident: { visitors: 2, condition: '活跃', caution: '请勿让展品触摸您', greeting: '你终于来了' },
       },
     },

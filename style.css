@@ -423,7 +423,7 @@ figcaption i, .threshold-id i, .ticket-stub i { width: 11px; margin-inline: 3px;
   width: min(100%, 503px);
   margin: 29px auto 19px;
   color: #353047;
-  background: repeating-linear-gradient(18deg, #73596808 0 1px, transparent 1px 5px), var(--ticket-paper);
+  background: repeating-linear-gradient(18deg, #73596808 0 1px, transparent 1px 5px), url("assets/ticket-seal.svg") right clamp(12px, 5vw, 34px) top 29px / clamp(126px, 28vw, 182px) auto no-repeat, var(--ticket-paper);
   border: 1px solid var(--ticket-edge);
   box-shadow: 0 16px 33px -24px #36274299;
   text-align: left;
@@ -435,10 +435,10 @@ figcaption i, .threshold-id i, .ticket-stub i { width: 11px; margin-inline: 3px;
 .ticket-number { margin-left: auto; font-size: 12px; white-space: nowrap; }
 .ticket-title { margin: 21px 0 13px; }
 .ticket-title span { color: #5d5366; font-size: 10px; letter-spacing: .15em; }
-.ticket-title h2 { font-size: clamp(30px, 6vw, 44px); line-height: 1.3; letter-spacing: .15em; }
+.ticket-title h2 { font:500 clamp(30px, 6vw, 44px)/1.3 var(--serif); letter-spacing:.13em; color:#332840; }
 .ticket-info { display: grid; grid-template-columns: 1fr 1.3fr .75fr; gap: 8px; border-top: 1px solid var(--ticket-edge); padding-top: 11px; }
-.ticket-info dt { color: #5d5366; font-size: 10px; }
-.ticket-info dd { font: 12px/1.5 Georgia, var(--sans); margin-top: 2px; white-space: nowrap; }
+.ticket-info dt { color:#514659; font-size:11px; letter-spacing:.07em; }
+.ticket-info dd { font:13px/1.5 Georgia, var(--sans); font-variant-numeric:lining-nums tabular-nums; margin-top:3px; white-space:nowrap; }
 .ticket-stub {
   position: relative;
   display: flex;
@@ -761,3 +761,17 @@ html.submerged { overflow: hidden; }
   .museum-register > div + div { border-inline-start: 0; border-top: 1px solid var(--line); padding-inline-start: 0; }
 }
 
+
+.entry-link .ex00-cover-orbit { object-fit: contain; object-position: right center; opacity:.86; }
+.record-catalog { padding:14px 0 4px; }
+.record-index { display:flex; align-items:center; gap:7px; margin:0 0 16px; color:var(--muted); font-size:10px; letter-spacing:.14em; }
+.record-index span { width:6px; height:6px; margin-right:4px; transform:rotate(45deg); background:#874a5b; }
+.record-credit { display:flex; align-items:end; flex-wrap:wrap; gap:14px 30px; margin:0; }
+.record-credit dt { color:var(--muted); font-size:11px; letter-spacing:.09em; }
+.record-credit dd { margin:4px 0 0; }
+.record-credit > div:first-child dd { font:clamp(22px,3vw,31px)/1.25 var(--serif); letter-spacing:.07em; }
+.record-credit > div + div dd { font-size:13px; }
+.record-status { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 7px; margin:18px 0 0; color:var(--muted); font-size:11px; letter-spacing:.04em; }
+.record-status strong { color:var(--ink); font-weight:500; }
+.record-status > span { margin:0 2px; color:#874a5b; }
+.is-incident .record-index span { background:#bd7484; }

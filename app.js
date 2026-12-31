@@ -158,14 +158,14 @@
   function hall() {
     const entries = exhibitions.filter((exhibit) => exhibit.open).map((exhibit) => {
       const route = exhibit === featured ? '#exhibit' : '#exhibit/' + exhibit.id;
-      const image = exhibit.artwork?.normal;
+      const image = exhibit === featured ? { path: 'assets/ex00-orbit.svg' } : exhibit.artwork?.normal;
       return `<li class="hall-open">
         <a href="${route}" class="entry-link${image ? '' : ' entry-text-only'}">
           <div class="entry-copy"><p class="overline"><span></span> ${exhibit.id} <i></i> 现正开放</p>
             <p class="entry-series">${exhibit.series}</p><h2>${exhibit.title}</h2>
             <span class="entry-action">进入展厅 ${icon('arrow')}</span>
           </div>
-          ${image ? `<img src="${image.placeholder ?? image.path}" alt="">` : ''}
+          ${image ? `<img src="${image.placeholder ?? image.path}" alt=""${exhibit === featured ? ' class="ex00-cover-orbit"' : ''}>` : ''}
         </a>
       </li>`;
     }).join('');
@@ -231,21 +231,21 @@
           <div class="portrait-frame"><img id="portrait-image" src="${art.path}" width="720" height="900" alt="${art.alt}"></div>
           <figcaption><span>${featured.artwork.title} <i></i> ${featured.id}</span><span id="portrait-edition"></span></figcaption>
           <div class="versions" role="group" aria-label="肖像版本" hidden>
-            <button class="version" type="button" data-version="normal">正常版本</button>
-            <button class="version" type="button" data-version="variant">血迹差分</button>
+            <button class="version" type="button" data-version="normal">初展时</button>
+            <button class="version" type="button" data-version="variant">异变后</button>
           </div>
         </figure>
         <aside class="record">
           <p class="overline">COLLECTION RECORD</p>
           <h2>藏品档案</h2>
-          <dl class="record-fields">
-            ${field('作品', featured.artwork.title)}
-            ${field('画师署名', featured.artwork.artist)}
-            ${field('媒介', featured.artwork.medium)}
-            ${field('归属', featured.artwork.origin)}
-            ${field('保存状态', '<span id="condition"></span>')}
-            ${field('观展人数', '<span id="visitors"></span>')}
-          </dl>
+          <div class="record-catalog">
+            <p class="record-index"><span aria-hidden="true"></span> 私人馆藏 <i></i> ${featured.id}</p>
+            <dl class="record-credit">
+              ${field('作品', featured.artwork.title)}
+              ${field('特邀画师', featured.artwork.artist)}
+            </dl>
+          </div>
+          <p class="record-status">保存状态 <strong id="condition"></strong><span aria-hidden="true">·</span> 观展人数 <strong id="visitors"></strong></p>
           <p class="record-caution"><span></span><span id="caution"></span></p>
         </aside>
       </div>
@@ -267,22 +267,22 @@
 
   function ticket() {
     return `<section class="shell ticket-page stage" aria-labelledby="view-title">
-      <p class="overline"><span></span> SOUVENIR ADMISSION</p>
+      <p class="overline"><span></span> SOUVENIR TICKET</p>
       <h1 id="view-title" tabindex="-1">离馆纪念票根</h1>
-      <p class="stage-intro">感谢您的莅临，${member.name}。</p>
+      <p class="stage-intro">雪小姐，感谢您来赴约。</p>
       <article class="ticket" aria-label="开馆纪念特展票根">
         <div class="ticket-main">
           <div class="ticket-top">${icon('seal')}<span>第零美术馆<br><small>GALLERY ZERO</small></span><span class="ticket-number">№ ${member.number}</span></div>
           <div class="ticket-title"><span>${featured.series}</span><h2>${featured.title}</h2></div>
           <dl class="ticket-info">
             ${field('展览编号', featured.id)}
-            ${field('展览日期', featured.date)}
-            ${field('参观人数', `${featured.labels.incident.visitors} 人`)}
+            ${field('开幕日期', featured.date)}
+            ${field('参观人数', `${featured.labels.incident.visitors}人`)}
           </dl>
         </div>
         <div class="ticket-stub"><span>馆藏纪念 <i></i> ${featured.id}</span><span class="ticket-bars" aria-hidden="true"></span><span>${member.number}</span></div>
       </article>
-      <p class="ticket-instructions">截图保存此票根，凭票根在微信领取原图纪念品。</p>
+      <p class="ticket-instructions">您可将票根截图发至微信贵宾接待室，领取本期原图。</p>
       <a class="text-link" href="#exhibit">回看展览 ${icon('arrow')}</a>
     <div class="closing-note">${icon('seal')}<p>本次展览到此结束。</p><p>下一封邀请函，<br>将在适当的时候抵达。</p><div>GALLERY ZERO<br>第零美术馆</div></div>
     </section>`;
@@ -349,20 +349,27 @@
     themeColor.setAttribute('content', theme.paper);
   }
 
+  function loadPortrait(image, resource) {
+    const paths = [resource.path, resource.legacyPath, resource.placeholder].filter(Boolean);
+    let index = 0;
+    image.onerror = () => {
+      index += 1;
+      if (index === paths.length - 1) image.onerror = null;
+      if (paths[index]) image.src = paths[index];
+    };
+    if (image.getAttribute('src') !== paths[0]) image.src = paths[0];
+  }
+
   function setVersion(version) {
     selectedVersion = version;
     const artwork = loadArtwork(version);
     const image = document.querySelector('#portrait-image');
     if (image.dataset.artwork !== artwork.path) {
       image.dataset.artwork = artwork.path;
-      image.onerror = () => {
-        image.onerror = null;
-        image.src = artwork.placeholder;
-      };
-      if (image.getAttribute('src') !== artwork.path) image.src = artwork.path;
+      loadPortrait(image, artwork);
     }
     image.alt = artwork.alt;
-    document.querySelector('#portrait-edition').textContent = version === 'normal' ? '原始版本' : '异常差分';
+    document.querySelector('#portrait-edition').textContent = version === 'normal' ? '初展时' : '异变后';
     document.querySelectorAll('[data-version]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.version === version));
     });
@@ -372,22 +379,24 @@
     const labels = exhibitLabels();
     document.querySelector('#greeting').textContent = labels.greeting;
     document.querySelector('#condition').textContent = labels.condition;
-    document.querySelector('#visitors').textContent = `${labels.visitors} 人`;
+    document.querySelector('#visitors').textContent = `${labels.visitors}人`;
     document.querySelector('#caution').textContent = labels.caution;
     document.querySelector('.versions').hidden = visitor === 'new';
     const panel = document.querySelector('#threshold-body');
     if (visitor === 'incident') {
-      panel.innerHTML = `<p class="incident-note">${labels.greeting}</p>
-        <p>保存状态已变更。请按馆方指引处理。</p>
+      panel.innerHTML = `<p class="incident-note">访客登记异常</p>
+        <p>入馆凭证仅有一份。请联系馆方核对人数。</p>
         <button class="action" type="button" data-contact><span>联系馆方</span>${icon('arrow')}</button>
         <a href="#portrait-image" class="text-link" data-portrait>查看异常肖像 ${icon('arrow')}</a>`;
     } else if (visitor === 'restored') {
       panel.innerHTML = `<div class="restored-notice" tabindex="-1">
         <h2>馆方致歉通知</h2>
-        <p>本展室已恢复正常。第零美术馆为您刚才的观展中断致歉。</p>
+        <p>雪小姐，很抱歉打扰了您。</p>
+        <p>我们已核对过入馆记录。今日到访的，确实只有您一位。</p>
+        <p>展室已恢复正常，请收好您的票根。</p>
         </div>${action('#ticket', '领取纪念票根')}`;
     } else {
-      panel.innerHTML = '<p class="standing-note">本次馆藏状态已归档。</p>';
+      panel.innerHTML = '<p class="standing-note">展室状态正常。<br>藏品状态稳定。</p>';
     }
     const mark = document.querySelector('.threshold-seal use');
     mark.setAttribute('href', visitor === 'incident' ? '#seal-shifted' : '#seal');
@@ -431,12 +440,7 @@
 
   function watchExhibit() {
     const cached = new Image();
-    const resource = loadArtwork('variant');
-    cached.onerror = () => {
-      cached.onerror = null;
-      cached.src = resource.placeholder;
-    };
-    cached.src = resource.path;
+    loadPortrait(cached, loadArtwork('variant'));
     window.addEventListener('scroll', onExhibitScroll, { passive: true });
     window.addEventListener('resize', onExhibitScroll, { passive: true });
   }
@@ -511,7 +515,7 @@
     setTheme(true);
     syncExhibit();
     removeSubmersion();
-    announcer.textContent = '展室出现异常。你终于来了。请联系馆方。';
+    announcer.textContent = '访客登记异常。请联系馆方核对人数。';
     window.scrollTo(0, 0);
     document.querySelector('#view-title').focus({ preventScroll: true });
   }
