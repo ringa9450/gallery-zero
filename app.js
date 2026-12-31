@@ -597,7 +597,6 @@
     main.innerHTML = render();
     if (view === 'hall') {
       alignForthcomingLabel();
-      if (featured.open) preparePortrait(visitor === 'incident' ? 'variant' : 'normal');
     }
     if (view === 'member') bindMembershipCard();
     window.scrollTo(0, 0);
@@ -641,52 +640,15 @@
     if (preparedPortraits.has(version)) return preparedPortraits.get(version);
     const image = new Image();
     const prepared = { image, readyPath: '' };
-    prepared.done = new Promise((resolve) => {
-      image.onload = async () => {
-        if (image.decode) {
-          try { await image.decode(); } catch {}
-        }
-        prepared.readyPath = image.currentSrc || image.src;
-        resolve(true);
-      };
-      loadPortrait(image, loadArtwork(version), '', () => {
-        preparedPortraits.delete(version);
-        resolve(false);
-      });
-    });
+    image.onload = () => {
+      prepared.readyPath = image.currentSrc || image.src;
+    };
+    loadPortrait(image, loadArtwork(version), '', () => preparedPortraits.delete(version));
     preparedPortraits.set(version, prepared);
     return prepared;
   }
 
-  async function enterPreparedExhibit(entry) {
-    if (entry.getAttribute('aria-busy') === 'true') return;
-    const prepared = preparePortrait(visitor === 'incident' ? 'variant' : 'normal');
-    if (prepared.readyPath) {
-      location.hash = 'exhibit';
-      return;
-    }
-    const label = entry.querySelector('.entry-action');
-    const original = label.firstChild;
-    entry.setAttribute('aria-busy', 'true');
-    original.nodeValue = '正在准备画作 ';
-    announcer.textContent = '正在准备画作。';
-    const ready = await prepared.done;
-    if (!entry.isConnected || view !== 'hall') return;
-    entry.removeAttribute('aria-busy');
-    if (ready) location.hash = 'exhibit';
-    else {
-      original.nodeValue = '点击重试 ';
-      announcer.textContent = '画作暂时无法载入，请再试一次。';
-    }
-  }
-
   main.addEventListener('click', (event) => {
-    const entry = event.target.closest('.hall-open a[href="#exhibit"]');
-    if (entry && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
-      event.preventDefault();
-      enterPreparedExhibit(entry);
-      return;
-    }
     const signButton = event.target.closest('[data-member-sign]');
     if (signButton) {
       signMembership(signButton);
