@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 280" fill="none">
+  <defs>
+    <path id="ray" d="M0-76 12-28 45-45 28-12 76 0 28 12 45 45 12 28 0 76-12 28-45 45-28 12-76 0-28-12-45-45-12-28Z"/>
+    <path id="point" d="m-4 0 4-4 4 4-4 4Z"/>
+  </defs>
+  <g transform="translate(238 140)" stroke="#e3d0b5" stroke-width=".85">
+    <circle r="113" opacity=".3"/>
+    <circle r="105" opacity=".39" stroke-dasharray="1 4"/>
+    <circle r="92" opacity=".37"/>
+    <path d="M0-123v246m-140-123h280" opacity=".24"/>
+    <ellipse rx="131" ry="56" transform="rotate(-29)" opacity=".58"/>
+    <ellipse rx="131" ry="56" transform="rotate(29)" opacity=".36"/>
+    <path d="M-68-88A111 111 0 0 1 68-88m0 176a111 111 0 0 1-136 0" opacity=".63"/>
+    <use href="#ray" opacity=".8"/>
+    <use href="#ray" transform="scale(.77)" opacity=".35"/>
+    <path d="M0-37 7-7 37 0 7 7 0 37-7 7-37 0-7-7Z" fill="#dfcdb2" fill-opacity=".18" opacity=".78"/>
+    <circle r="3" fill="#dfcdb2" opacity=".76"/>
+    <use href="#point" x="-91" y="51" opacity=".68"/>
+    <use href="#point" x="91" y="-51" opacity=".68"/>
+    <use href="#point" y="-112" opacity=".52"/>
+    <use href="#point" y="112" opacity=".52"/>
+  </g>
+</svg>

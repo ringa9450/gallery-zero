@@ -17,6 +17,7 @@
   let hallLabelObserver;
   let visitor = readVisit();
   let view = '';
+  const preparedPortraits = new Map();
   let selectedVersion = 'normal';
   const root = document.documentElement;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -228,7 +229,7 @@
       </div>
       <div class="exhibit-grid">
         <figure class="portrait">
-          <div class="portrait-frame"><img id="portrait-image" src="${art.path}" width="720" height="900" alt="${art.alt}"></div>
+          <div class="portrait-frame"><img id="portrait-image" src="${preparedPortraits.get(selectedVersion)?.readyPath || art.path}" width="720" height="900" alt="${art.alt}"></div>
           <figcaption><span>${featured.artwork.title} <i></i> ${featured.id}</span><span id="portrait-edition"></span></figcaption>
           <div class="versions" role="group" aria-label="肖像版本" hidden>
             <button class="version" type="button" data-version="normal">初展时</button>
@@ -349,13 +350,16 @@
     themeColor.setAttribute('content', theme.paper);
   }
 
-  function loadPortrait(image, resource) {
-    const paths = [resource.path, resource.legacyPath, resource.placeholder].filter(Boolean);
+  function loadPortrait(image, resource, readyPath, onFailure) {
+    const paths = [...new Set([readyPath, resource.path, resource.legacyPath, resource.placeholder].filter(Boolean))];
     let index = 0;
     image.onerror = () => {
       index += 1;
-      if (index === paths.length - 1) image.onerror = null;
       if (paths[index]) image.src = paths[index];
+      else {
+        image.onerror = null;
+        onFailure?.();
+      }
     };
     if (image.getAttribute('src') !== paths[0]) image.src = paths[0];
   }
@@ -366,7 +370,7 @@
     const image = document.querySelector('#portrait-image');
     if (image.dataset.artwork !== artwork.path) {
       image.dataset.artwork = artwork.path;
-      loadPortrait(image, artwork);
+      loadPortrait(image, artwork, preparedPortraits.get(version)?.readyPath);
     }
     image.alt = artwork.alt;
     document.querySelector('#portrait-edition').textContent = version === 'normal' ? '初展时' : '异变后';
@@ -439,8 +443,7 @@
   }
 
   function watchExhibit() {
-    const cached = new Image();
-    loadPortrait(cached, loadArtwork('variant'));
+    preparePortrait('variant');
     window.addEventListener('scroll', onExhibitScroll, { passive: true });
     window.addEventListener('resize', onExhibitScroll, { passive: true });
   }
@@ -592,7 +595,10 @@
     main.dataset.view = view;
     hallLabelObserver?.disconnect();
     main.innerHTML = render();
-    if (view === 'hall') alignForthcomingLabel();
+    if (view === 'hall') {
+      alignForthcomingLabel();
+      if (featured.open) preparePortrait(visitor === 'incident' ? 'variant' : 'normal');
+    }
     if (view === 'member') bindMembershipCard();
     window.scrollTo(0, 0);
     if (focusHeading) document.querySelector('#view-title').focus({ preventScroll: true });
@@ -631,7 +637,56 @@
     lastStroke.addEventListener('animationend', finish, { once: true });
     lastStroke.addEventListener('animationcancel', finish, { once: true });
   }
+  function preparePortrait(version) {
+    if (preparedPortraits.has(version)) return preparedPortraits.get(version);
+    const image = new Image();
+    const prepared = { image, readyPath: '' };
+    prepared.done = new Promise((resolve) => {
+      image.onload = async () => {
+        if (image.decode) {
+          try { await image.decode(); } catch {}
+        }
+        prepared.readyPath = image.currentSrc || image.src;
+        resolve(true);
+      };
+      loadPortrait(image, loadArtwork(version), '', () => {
+        preparedPortraits.delete(version);
+        resolve(false);
+      });
+    });
+    preparedPortraits.set(version, prepared);
+    return prepared;
+  }
+
+  async function enterPreparedExhibit(entry) {
+    if (entry.getAttribute('aria-busy') === 'true') return;
+    const prepared = preparePortrait(visitor === 'incident' ? 'variant' : 'normal');
+    if (prepared.readyPath) {
+      location.hash = 'exhibit';
+      return;
+    }
+    const label = entry.querySelector('.entry-action');
+    const original = label.firstChild;
+    entry.setAttribute('aria-busy', 'true');
+    original.nodeValue = '正在准备画作 ';
+    announcer.textContent = '正在准备画作。';
+    const ready = await prepared.done;
+    if (!entry.isConnected || view !== 'hall') return;
+    entry.removeAttribute('aria-busy');
+    if (ready) location.hash = 'exhibit';
+    else {
+      original.nodeValue = '点击重试 ';
+      announcer.textContent = '画作暂时无法载入，请再试一次。';
+    }
+  }
+
   main.addEventListener('click', (event) => {
+    const entry = event.target.closest('.hall-open a[href="#exhibit"]');
+    if (entry && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+      event.preventDefault();
+      enterPreparedExhibit(entry);
+      return;
+    }
     const signButton = event.target.closest('[data-member-sign]');
     if (signButton) {
       signMembership(signButton);
